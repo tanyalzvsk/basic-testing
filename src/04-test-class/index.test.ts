@@ -1,44 +1,70 @@
-// Uncomment the code below and write your tests
-// import { getBankAccount } from '.';
+import {
+  BankAccount,
+  getBankAccount,
+  InsufficientFundsError,
+  SynchronizationFailedError,
+  TransferFailedError,
+} from '.';
 
 describe('BankAccount', () => {
+  let bankAccount: BankAccount;
+  beforeEach(() => {
+    bankAccount = getBankAccount(100);
+  });
+
   test('should create account with initial balance', () => {
-    // Write your test here
+    expect(bankAccount.getBalance()).toBe(100);
   });
 
   test('should throw InsufficientFundsError error when withdrawing more than balance', () => {
-    // Write your test here
+    expect(() => bankAccount.withdraw(150)).toThrow(InsufficientFundsError);
   });
 
   test('should throw error when transferring more than balance', () => {
-    // Write your test here
+    const accountToTransfer = getBankAccount(20);
+    expect(() => bankAccount.transfer(150, accountToTransfer)).toThrow(
+      InsufficientFundsError,
+    );
   });
 
   test('should throw error when transferring to the same account', () => {
-    // Write your test here
+    expect(() => bankAccount.transfer(20, bankAccount)).toThrow(
+      TransferFailedError,
+    );
   });
 
   test('should deposit money', () => {
-    // Write your test here
+    bankAccount.deposit(100);
+    expect(bankAccount.getBalance()).toBe(200);
   });
 
   test('should withdraw money', () => {
-    // Write your test here
+    bankAccount.withdraw(20);
+    expect(bankAccount.getBalance()).toBe(80);
   });
 
   test('should transfer money', () => {
-    // Write your test here
+    const accountToTransfer = getBankAccount(20);
+    bankAccount.transfer(20, accountToTransfer);
+    expect(accountToTransfer.getBalance()).toBe(40);
   });
 
   test('fetchBalance should return number in case if request did not failed', async () => {
-    // Write your tests here
+    bankAccount.fetchBalance = jest.fn().mockResolvedValue(100);
+    const balance = await bankAccount.fetchBalance();
+    expect(typeof balance).toBe('number');
   });
 
   test('should set new balance if fetchBalance returned number', async () => {
-    // Write your tests here
+    bankAccount.fetchBalance = jest.fn().mockResolvedValue(100);
+    bankAccount.synchronizeBalance();
+    expect(bankAccount.getBalance()).toBe(100);
   });
 
   test('should throw SynchronizationFailedError if fetchBalance returned null', async () => {
-    // Write your tests here
+    bankAccount.fetchBalance = jest.fn().mockResolvedValue(null);
+    await expect(bankAccount.synchronizeBalance()).rejects.toThrow(
+      SynchronizationFailedError,
+    );
   });
 });
